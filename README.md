@@ -150,7 +150,7 @@ Build arguments in `Dockerfile`:
 
 | Argument              | Default  | Notes                                                    |
 | --------------------- | -------- | -------------------------------------------------------- |
-| `T3_VERSION`          | `0.1.8`  | T3 Code npm package version                              |
+| `T3_VERSION`          | `0.1.16` | T3 Code npm package version                              |
 | `CLAUDE_CODE_VERSION` | `stable` | `stable`, `latest` or an exact version                   |
 | `NODE_VERSION`        | `24`     | Node.js version installed with `mise`                    |
 | `DOCKER_CLI_TAG`      | `cli`    | Pin it (e.g. `29-cli`) to match the `docker:dind` tag    |
