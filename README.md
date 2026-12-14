@@ -144,13 +144,54 @@ docker compose exec t3code t3 auth pairing revoke --base-dir /data/t3 <id>
 Pass `--base-dir /data/t3` every time. Without it, `t3` looks in the wrong
 data directory and the running server won't recognise the token.
 
+## Board
+
+The `board` service is a Kanban board of your T3 Code threads at
+<http://localhost:3774>. Columns are the thread's state, and each project
+gets its own swimlane:
+
+| Column      | Threads                                                        |
+| ----------- | -------------------------------------------------------------- |
+| **Review**  | The agent has stopped (done, waiting, stopped or failed) and the thread isn't settled. |
+| **Working** | The agent is preparing, queued, starting or running.           |
+| **Settled** | Threads you have settled.                                      |
+
+Threads that need your input or have failed are highlighted and sort to the
+top of Review. Drag a card from Review to Settled to settle it, or back to
+reopen it. Each card also has a Settle/Reopen button, shown on hover. Card
+titles open the thread in T3 Code, reusing one browser tab.
+Snoozed threads, subagent threads and projects without threads are hidden
+unless you tick the filters at the top.
+
+The board needs a T3 Code session token. Issue one once T3 Code is running
+and add it to `.env` as `T3_BOARD_TOKEN`:
+
+```sh
+docker compose exec t3code t3 auth session issue --base-dir /data/t3 \
+  --scope orchestration:read --scope orchestration:operate \
+  --ttl 365d --label board --token-only
+docker compose up -d board
+```
+
+Notes:
+
+- `orchestration:operate` is needed to settle threads. It also allows sending
+  messages to threads, and T3 Code has no narrower scope. Revoke the token with
+  `t3 auth session revoke` if it leaks.
+- The board has no login of its own, so it is published on `127.0.0.1` only.
+- It talks to T3 Code's internal WebSocket API, which isn't a public API. It
+  was last checked against T3 Code 0.1.16. Check the board still works after
+  bumping `T3_VERSION`.
+- Set `T3_PUBLIC_URL` if you reach T3 Code at an address other than
+  `http://localhost:3773`, and `BOARD_PORT` to move the board off 3774.
+
 ## Configuration
 
 Build arguments in `Dockerfile`:
 
 | Argument              | Default  | Notes                                                    |
 | --------------------- | -------- | -------------------------------------------------------- |
-| `T3_VERSION`          | `0.1.8`  | T3 Code npm package version                              |
+| `T3_VERSION`          | `0.1.16` | T3 Code npm package version                              |
 | `CLAUDE_CODE_VERSION` | `stable` | `stable`, `latest` or an exact version                   |
 | `NODE_VERSION`        | `24`     | Node.js version installed with `mise`                    |
 | `DOCKER_CLI_TAG`      | `cli`    | Pin it (e.g. `29-cli`) to match the `docker:dind` tag    |

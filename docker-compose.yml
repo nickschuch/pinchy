@@ -60,6 +60,22 @@ services:
       - t3-data:/data
       - ./workspace:/workspace
 
+  # Swimlane board of T3 Code threads. See "Board" in the README.
+  board:
+    build: ./board
+    init: true
+    depends_on:
+      - t3code
+    environment:
+      T3_URL: http://t3code:3773
+      # Where your browser reaches T3 Code, for links on the cards.
+      T3_PUBLIC_URL: ${T3_PUBLIC_URL:-http://localhost:3773}
+      T3_BOARD_TOKEN:
+    ports:
+      # The board has no login of its own, so it is only published on
+      # localhost.
+      - "127.0.0.1:${BOARD_PORT:-3774}:3774"
+
 volumes:
   dind-data:
   dind-certs-client:

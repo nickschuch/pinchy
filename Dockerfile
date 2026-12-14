@@ -13,7 +13,7 @@ FROM debian:trixie-slim
 ARG USER_UID=1000
 ARG USER_GID=1000
 ARG USERNAME=t3
-ARG T3_VERSION=0.1.8
+ARG T3_VERSION=0.1.16
 ARG NODE_VERSION=24
 # "stable", "latest", or an exact version like 2.1.89
 ARG CLAUDE_CODE_VERSION=stable
