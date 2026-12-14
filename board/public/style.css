@@ -1,0 +1,303 @@
+/* Tokens follow T3 Code's default theme so the board reads as part of it. */
+:root {
+  color-scheme: light;
+  --background: #fcfcfd;
+  --foreground: #18181b;
+  --card: #ffffff;
+  --secondary: #f4f4f5;
+  --muted-foreground: #71717a;
+  --border: #e4e4e7;
+  --primary: oklch(48.8% 0.217 264);
+  --attention: #b45309;
+  --attention-surface: #fef3c7;
+  --danger: #dc2626;
+  --danger-surface: #fee2e2;
+  --success: #047857;
+  --radius: 8px;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+  --font-sans: -apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --background: #000000;
+    --foreground: #f5f5f5;
+    --card: #111111;
+    --secondary: rgb(255 255 255 / 0.04);
+    --muted-foreground: #a3a3a3;
+    --border: rgb(255 255 255 / 0.08);
+    --primary: oklch(70% 0.15 264);
+    --attention: #fbbf24;
+    --attention-surface: rgb(251 191 36 / 0.12);
+    --danger: #f87171;
+    --danger-surface: rgb(248 113 113 / 0.12);
+    --success: #34d399;
+    --shadow: none;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font: 13px/1.45 var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar h1 { margin: 0; font-size: 14px; font-weight: 600; }
+
+.connection { font-size: 12px; color: var(--muted-foreground); }
+.connection::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: var(--muted-foreground);
+}
+.connection[data-state="live"]::before { background: var(--success); }
+.connection[data-state="error"]::before { background: var(--danger); }
+
+.filters { display: flex; flex-wrap: wrap; gap: 14px; margin-left: auto; color: var(--muted-foreground); font-size: 12px; }
+.filters label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+.filters input { accent-color: var(--primary); margin: 0; }
+
+.banner {
+  margin: 12px 16px 0;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: var(--danger-surface);
+  color: var(--danger);
+}
+
+.board { padding: 0 16px 32px; overflow-x: auto; }
+
+.columns, .lane-body {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(240px, 1fr));
+  gap: 12px;
+  min-width: 756px;
+}
+
+.columns {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 14px 0 4px;
+  background: var(--background);
+}
+
+.column-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+.column-head::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--lane-color); }
+.column-head span {
+  min-width: 18px;
+  padding: 0 6px;
+  border-radius: 9px;
+  background: var(--secondary);
+  font-weight: 500;
+  text-align: center;
+}
+.column-head span:empty { display: none; }
+
+[data-lane="review"] { --lane-color: var(--attention); }
+[data-lane="working"] { --lane-color: var(--primary); }
+[data-lane="settled"] { --lane-color: var(--success); }
+
+.lane { margin-top: 16px; min-width: 756px; }
+
+.lane-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 4px 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+.lane-head .chevron { font-size: 10px; transition: transform 0.15s; color: var(--muted-foreground); }
+.lane[data-collapsed] .chevron { transform: rotate(-90deg); }
+.lane[data-collapsed] .lane-body { display: none; }
+.lane-head .lane-counts { font-weight: 400; color: var(--muted-foreground); font-size: 12px; }
+
+.cell {
+  min-height: 48px;
+  padding: 4px;
+  border-radius: var(--radius);
+  background: var(--secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cell.drop-target { outline: 1.5px dashed var(--primary); outline-offset: -1.5px; }
+
+.card {
+  position: relative;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.card[draggable="true"] { cursor: grab; }
+.card.dragging { opacity: 0.4; }
+.card.pending { opacity: 0.6; }
+
+/* Colour marks what needs you, not which column a card is in. */
+.card[data-state="attention"] { border-color: color-mix(in srgb, var(--attention) 45%, var(--border)); box-shadow: inset 3px 0 0 var(--attention); }
+.card[data-state="failed"] { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); box-shadow: inset 3px 0 0 var(--danger); }
+
+.card-title { display: block; color: inherit; text-decoration: none; font-weight: 500; overflow-wrap: anywhere; }
+.card-title:hover { color: var(--primary); }
+
+.pin::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 6px 1px 0;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+.card-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+  min-width: 0;
+}
+.card-meta a { color: var(--primary); text-decoration: none; }
+.card-meta > span[title] { flex: none; white-space: nowrap; }
+
+.pill {
+  flex: none;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  background: var(--secondary);
+}
+.pill.attention { color: var(--attention); background: var(--attention-surface); }
+.pill.failed { color: var(--danger); background: var(--danger-surface); }
+.pill.working { color: var(--primary); }
+.pill.working::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse { 50% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .pill.working::before { animation: none; } }
+
+.branch {
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-action {
+  flex: none;
+  margin-left: auto;
+  padding: 1px 8px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--card);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.card-action:hover { border-color: var(--muted-foreground); }
+
+/* Settled work is reference, not a to-do: one quiet line per thread. */
+.card[data-lane="settled"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+.card[data-lane="settled"]:hover { background: var(--card); border-color: var(--border); }
+.card[data-lane="settled"] .card-title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 400;
+  color: var(--muted-foreground);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card[data-lane="settled"] .card-title:hover { color: var(--foreground); }
+.card[data-lane="settled"] .card-meta { flex: none; margin: 0; }
+.card[data-lane="settled"] .branch { display: none; }
+
+/* Hover-revealed actions stay visible where there's no hover. */
+@media (hover: hover) {
+  .card .card-action { opacity: 0; }
+  .card:hover .card-action, .card:focus-within .card-action { opacity: 1; }
+}
+
+.more {
+  align-self: flex-start;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 2px 8px;
+}
+
+.empty { color: var(--muted-foreground); text-align: center; padding: 32px 0; }
+
+.toast {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  max-width: 420px;
+  margin-left: auto;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--foreground);
+  color: var(--background);
+}

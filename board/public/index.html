@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pinchy Board</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>Pinchy Board</h1>
+      <span id="connection" class="connection" data-state="connecting">Connecting…</span>
+      <div class="filters">
+        <label><input type="checkbox" id="show-snoozed" /> Snoozed</label>
+        <label><input type="checkbox" id="show-subagents" /> Subagents</label>
+        <label><input type="checkbox" id="show-empty" /> Empty projects</label>
+      </div>
+    </header>
+    <div id="banner" class="banner" hidden></div>
+    <main class="board">
+      <div class="columns" role="row">
+        <div class="column-head" data-lane="review">Review <span id="count-review"></span></div>
+        <div class="column-head" data-lane="working">Working <span id="count-working"></span></div>
+        <div class="column-head" data-lane="settled">Settled <span id="count-settled"></span></div>
+      </div>
+      <div id="lanes"></div>
+      <p id="empty" class="empty" hidden>No threads yet.</p>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>
